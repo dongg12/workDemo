@@ -1902,31 +1902,189 @@ public class Test27 {
         return -1.0d;
     }
 
+    public boolean canFinishV2(int numCourses, int[][] prerequisites) {
+        List<List<Integer>> preToCurrentList = new ArrayList<>(numCourses);
+        for (int i = 0; i < numCourses; i++) {
+            preToCurrentList.add(new ArrayList<>());
+        }
+        int[] courseArr = new int[numCourses];
+        for (int i = 0; i < prerequisites.length; i++) {
+            int currentCourse = prerequisites[i][0];
+            int preCourse = prerequisites[i][1];
+            preToCurrentList.get(preCourse).add(currentCourse);
+            courseArr[currentCourse]++;
+        }
+        ArrayDeque<Integer> arrayDeque = new ArrayDeque<>();
+        for (int i = 0; i < courseArr.length; i++) {
+            if (courseArr[i] == 0) {
+                arrayDeque.offer(i);
+            }
+        }
+
+        int count = 0;
+        while (!arrayDeque.isEmpty()) {
+            count++;
+            int currentCourse = arrayDeque.poll();
+            List<Integer> canStudyCourse = preToCurrentList.get(currentCourse);
+
+            for (int i = 0; i < canStudyCourse.size(); i++) {
+                courseArr[canStudyCourse.get(i)]--;
+                if (courseArr[canStudyCourse.get(i)] == 0) {
+                    arrayDeque.offer(canStudyCourse.get(i));
+                }
+            }
+        }
+        return count == numCourses;
+    }
+
+    public int[] findOrder(int numCourses, int[][] prerequisites) {
+        List<List<Integer>> preToCurrentList = new ArrayList<>(numCourses);
+        for (int i = 0; i < numCourses; i++) {
+            preToCurrentList.add(new ArrayList<>());
+        }
+        int[] courseArr = new int[numCourses];
+        for (int i = 0; i < prerequisites.length; i++) {
+            int currentCourse = prerequisites[i][0];
+            int preCourse = prerequisites[i][1];
+            preToCurrentList.get(preCourse).add(currentCourse);
+            courseArr[currentCourse]++;
+        }
+        ArrayDeque<Integer> arrayDeque = new ArrayDeque<>();
+        for (int i = 0; i < courseArr.length; i++) {
+            if (courseArr[i] == 0) {
+                arrayDeque.offer(i);
+            }
+        }
+        int[] anotherArr = new int[numCourses];
+        int index = 0;
+        while (!arrayDeque.isEmpty()) {
+            int currentCourse = arrayDeque.poll();
+            anotherArr[index++] = currentCourse;
+            List<Integer> canStudyCourse = preToCurrentList.get(currentCourse);
+
+            for (int i = 0; i < canStudyCourse.size(); i++) {
+                courseArr[canStudyCourse.get(i)]--;
+                if (courseArr[canStudyCourse.get(i)] == 0) {
+                    arrayDeque.offer(canStudyCourse.get(i));
+                }
+            }
+        }
+        return index == numCourses ? anotherArr : new int[0];
+    }
+
+    private int countNum = Integer.MAX_VALUE;
+
+    public int minMutation(String startGene, String endGene, String[] bank) {
+        dfsV2(startGene, endGene, 0, bank, new HashSet<>());
+        return countNum == Integer.MAX_VALUE ? -1 : countNum;
+    }
+
+    public void dfsV2(String startGene, String endGene, int count, String[] bank, HashSet<String> set) {
+        if (startGene.equals(endGene)) {
+            countNum = Math.min(count, countNum);
+            return;
+        }
+
+        for (String gene : bank) {
+            if (!set.contains(gene) && isDiff(startGene, gene)) {
+                set.add(gene);
+                dfsV2(gene, endGene, count + 1, bank, set);
+                set.remove(gene);
+            }
+        }
+    }
+
+    private boolean isDiff(String startGene, String gene) {
+        int numDiff = 0;
+        for (int i = 0; i < startGene.length(); i++) {
+            if (startGene.charAt(i) != gene.charAt(i)) {
+                numDiff++;
+                if (numDiff > 1) {
+                    return false;
+                }
+            }
+        }
+
+        return numDiff == 1;
+    }
+
+    private int minCountNum = Integer.MAX_VALUE;
+
+    public int ladderLength(String beginWord, String endWord, List<String> wordList) {
+
+        dfsV3(beginWord, endWord, 0, wordList, new HashSet<>());
+        return minCountNum == Integer.MAX_VALUE ? 0 : minCountNum;
+    }
+
+    public void dfsV3(String beginWord, String endWord, int count, List<String> wordList, HashSet<String> set) {
+        if (beginWord.equals(endWord)) {
+            minCountNum = Math.min(count, minCountNum);
+            return;
+        }
+
+        for (String word : wordList) {
+            if (!set.contains(word) && isDiff(beginWord, word)) {
+                set.add(word);
+                dfsV3(word, endWord, count + 1, wordList, set);
+                set.remove(word);
+            }
+        }
+    }
+
+
+    public int ladderLengthV2(String beginWord, String endWord, List<String> wordList) {
+        Set<String> wordSet = new HashSet<>(wordList);
+        if (!wordSet.contains(endWord)) {
+            return 0;
+        }
+
+        Queue<String> queue = new LinkedList<>();
+        queue.add(beginWord);
+        Set<String> visited = new HashSet<>();
+        visited.add(beginWord);
+        int level = 1;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            for (int i = 0; i < size; i++) {
+                String currentWord = queue.poll();
+                if (currentWord.equals(endWord)) {
+                    return level;
+                }
+
+                char[] charArray = currentWord.toCharArray();
+                for (int j = 0; j < charArray.length; j++) {
+                    char originalChar = charArray[j];
+                    for (char c = 'a'; c <= 'z'; c++) {
+                        if (c == originalChar) {
+                            continue;
+                        }
+                        charArray[j] = c;
+                        String newWord = new String(charArray);
+                        if (wordSet.contains(newWord) && !visited.contains(newWord)) {
+                            queue.add(newWord);
+                            visited.add(newWord);
+                        }
+                    }
+                    charArray[j] = originalChar;
+                }
+            }
+            level++;
+        }
+        return 0;
+    }
 
 
     public static void main(String[] args) {
-        TreeNode t1 = new TreeNode(3);
-        TreeNode t2 = new TreeNode(5);
-        TreeNode t3 = new TreeNode(1);
-        TreeNode t4 = new TreeNode(6);
-        TreeNode t5 = new TreeNode(2);
-        TreeNode t6 = new TreeNode(0);
-        TreeNode t7 = new TreeNode(8);
-        TreeNode t8 = new TreeNode(7);
-        TreeNode t9 = new TreeNode(4);
-        t1.left = t2;
-        t1.right = t3;
-        t2.left = t4;
-        t2.right = t5;
-        t3.left = t6;
-        t3.right = t7;
-        t5.left = t8;
-        t5.right = t9;
-
         Test27 test27 = new Test27();
+        String start = "AACCGGTT";
+        String end = "AACCGGTA";
+        String[] bank = new String[]{"AACCGGTA", "AACCGCTA", "AAACGGTA"};
+
+        int minMutation = test27.minMutation(start, end, bank);
+        System.out.println(minMutation);
     }
 }
-
 
 
 class wNode {
@@ -1986,7 +2144,9 @@ class Node {
         right = _right;
         next = _next;
     }
-};
+}
+
+;
 
 class TreeNode {
     int val;
