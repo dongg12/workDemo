@@ -7,5 +7,6 @@ public class LockTest {
         ReentrantLock lock = new ReentrantLock();
         lock.lock();
         lock.unlock();
+        System.out.println("Hello World");
     }
 }
