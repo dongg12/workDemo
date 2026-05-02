@@ -11,7 +11,6 @@ import org.springframework.expression.spel.support.StandardEvaluationContext;
  *
  */
 public class App {
-    // 测试
     public static void main(String[] args) {
         String str = "#monitor.cpu > 50 && #monitor.memory > 50";
         Monitor monitor = new Monitor();
