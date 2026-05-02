@@ -27,9 +27,23 @@ public class MultipleFuturesToMap2 {
 
             // 2. 为每批创建异步任务
             List<CompletableFuture<List<String>>> futures = batches.stream()
-                    .map(batch -> CompletableFuture.supplyAsync(() -> {
-                        System.out.println("Processing batch: " + batch + " on thread: " + Thread.currentThread().getName());
-                        return batch; // 这里可以添加实际处理逻辑
+                    .map(item -> CompletableFuture.supplyAsync(() -> {
+                        if (item.contains("1")){
+                            try {
+                                Thread.sleep(2000);
+                            } catch (InterruptedException e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+
+                        if (item.contains("3")){
+                            try {
+                                Thread.sleep(3000);
+                            } catch (InterruptedException e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+                        return item; // 这里可以添加实际处理逻辑
                     }, executor))
                     .collect(Collectors.toList());
 

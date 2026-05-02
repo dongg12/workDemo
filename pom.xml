@@ -12,6 +12,7 @@
         <module>demo-for-work</module>
         <module>common</module>
         <module>demo-for-EL</module>
+        <module>demo-suanfa</module>
     </modules>
 
     <properties>

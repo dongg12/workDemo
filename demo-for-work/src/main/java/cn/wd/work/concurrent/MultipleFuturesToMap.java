@@ -39,9 +39,30 @@ public class MultipleFuturesToMap {
         list.add("1");
         list.add("2");
         list.add("3");
+        list.add("4");
+        list.add("5");
+        list.add("6");
+        list.add("7");
 
-        List<List<String>> collect = Lists.partition(list, 2).parallelStream().
-                map(item -> CompletableFuture.supplyAsync(() -> item,executor)).map(MultipleFuturesToMap::getFuture).collect(Collectors.toList());
+        List<List<String>> collect = Lists.partition(list, 1).parallelStream().
+                map(item -> CompletableFuture.supplyAsync(() -> {
+                    if (item.contains("1")){
+                        try {
+                            Thread.sleep(2000);
+                        } catch (InterruptedException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+
+                    if (item.contains("2")){
+                        try {
+                            Thread.sleep(3000);
+                        } catch (InterruptedException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+                    return item;
+                },executor)).map(MultipleFuturesToMap::getFuture).collect(Collectors.toList());
         System.out.println(collect);
 
     }
